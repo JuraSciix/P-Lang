@@ -8,7 +8,7 @@ public final class CodeArena {
     private static final int LIMIT = 256;
 
     private final BitSet field;
-    private int limit;
+    private int maxIndex;
 
     public CodeArena() {
         field = new BitSet(LIMIT);
@@ -21,7 +21,7 @@ public final class CodeArena {
             throw new TranslatorException("No more free indexes");
         }
         field.clear(index);
-        limit = Math.max(index, limit);
+        maxIndex = Math.max(index, maxIndex);
         return index;
     }
 
@@ -31,10 +31,10 @@ public final class CodeArena {
     }
 
     /**
-     * Возвращает максимальный задействованный регистр.
-     * Можно использовать как "размер памяти" программы.
+     * Возвращает максимальный задействованный регистр плюс единица.
+     * В сути является количеством задействованных регистров.
      */
-    public int limit() { return limit; }
+    public int limit() { return maxIndex + 1; }
 
     // Особые операции, нарушающие естественную последовательность операций.
     // Необходимо для инструкции ret, которая нагло забирает себе нулевой регистр.
