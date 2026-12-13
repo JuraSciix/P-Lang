@@ -105,9 +105,9 @@ public final class Items {
         Item storeConst(long value) {
             Item item = prepare();
             if (-1L <= value && value <= 2L) {
-                mCode.emitter().opcodeWithByteIndex(const_0 + (int) value, item.index());
+                mCode.emitter().emitWithByte(const_0 + (int) value, item.index());
             } else {
-                mCode.emitter().opcodeWithShortIndexAndByteIndex(load, mCode.constTable().lookup(value), item.index());
+                mCode.emitter().emitWithShortAndByte(load, mCode.constTable().lookup(value), item.index());
             }
             return item;
         }
@@ -131,7 +131,7 @@ public final class Items {
             Item item = prepare();
             int destIndex = item.index();
             if (stableIndex != destIndex) {
-                mCode.emitter().opcodeWithDoubleByteIndex(mov, stableIndex, destIndex);
+                mCode.emitter().emitWithByteAndByte(mov, stableIndex, destIndex);
             }
             return item;
         }
@@ -140,9 +140,9 @@ public final class Items {
         Item storeConst(long value) {
             Item item = prepare();
             if (-1L <= value && value <= 2L) {
-                mCode.emitter().opcodeWithByteIndex(const_0 + (int) value, item.index());
+                mCode.emitter().emitWithByte(const_0 + (int) value, item.index());
             } else {
-                mCode.emitter().opcodeWithShortIndexAndByteIndex(load, mCode.constTable().lookup(value), item.index());
+                mCode.emitter().emitWithShortAndByte(load, mCode.constTable().lookup(value), item.index());
             }
             return item;
         }
@@ -212,8 +212,8 @@ public final class Items {
         CondItem toCond(Dest dest) {
             int unitIndex = mCode.arena().acquire();
             use();
-            mCode.emitter().opcodeWithByteIndex(const_0, unitIndex);
-            mCode.emitter().opcodeWithDoubleByteIndex(cmp_ne, index(), unitIndex);
+            mCode.emitter().emitWithByte(const_0, unitIndex);
+            mCode.emitter().emitWithByteAndByte(cmp_ne, index(), unitIndex);
             mCode.arena().release(unitIndex);
             return new CondItem(jmp_z, dest);
         }
@@ -297,10 +297,10 @@ public final class Items {
             Item item = _dest.prepare();
             Mark elseMark = mCode.jump(_opcode, _falseJumps);
             mCode.close(_trueJumps);
-            mCode.emitter().opcodeWithByteIndex(const_1, item.index());
+            mCode.emitter().emitWithByte(const_1, item.index());
             Mark exitMark = mCode.jump(jump, null);
             mCode.close(elseMark);
-            mCode.emitter().opcodeWithByteIndex(const_0, item.index());
+            mCode.emitter().emitWithByte(const_0, item.index());
             mCode.close(exitMark);
             return item;
         }

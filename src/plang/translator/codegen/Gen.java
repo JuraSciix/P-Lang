@@ -85,7 +85,7 @@ public class Gen extends Visitor {
         } else {
             dest.storeConst(0L).use();
         }
-        mCode.emitter().opcode(ret);
+        mCode.emitter().emit(ret);
         resultItem = mItems.graph().aliveness(false);
         // Возвращаем состояние регистра
         mCode.arena().reset(0, test);
@@ -127,7 +127,7 @@ public class Gen extends Visitor {
                 Items.Item rhsItem = gen(tree.rhs);
                 int lhsIndex = lhsItem.use().index();
                 int rhsIndex = rhsItem.use().index();
-                mCode.emitter().opcodeWithDoubleByteIndex(opcodeFromTag(tree.tag), lhsIndex, rhsIndex);
+                mCode.emitter().emitWithByteAndByte(opcodeFromTag(tree.tag), lhsIndex, rhsIndex);
                 resultItem = mItems.cond(destItem);
                 break;
             }
@@ -137,7 +137,7 @@ public class Gen extends Visitor {
                 Items.Item rhsItem = gen(tree.rhs);
                 int lhsIndex = lhsItem.index();
                 int rhsIndex = rhsItem.use().index();
-                mCode.emitter().opcodeWithDoubleByteIndex(opcodeFromTag(tree.tag), lhsIndex, rhsIndex);
+                mCode.emitter().emitWithByteAndByte(opcodeFromTag(tree.tag), lhsIndex, rhsIndex);
                 resultItem = lhsItem;
             }
         }
@@ -152,7 +152,7 @@ public class Gen extends Visitor {
                 break;
             case NEG:
                 int index = item.index();
-                mCode.emitter().opcodeWithByteIndex(neg, index);
+                mCode.emitter().emitWithByte(neg, index);
                 resultItem = item;
                 break;
         }

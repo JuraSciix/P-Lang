@@ -32,7 +32,7 @@ public class Code {
      */
     public Mark jump(int opcode, Mark prev) {
         int jumpTarget = emitter.top() + 1;
-        emitter.opcodeWithShortIndex(opcode, 0);
+        emitter.emitWithShort(opcode, 0);
         return new Mark(jumpTarget, prev);
     }
 

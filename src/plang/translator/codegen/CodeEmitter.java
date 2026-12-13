@@ -32,25 +32,25 @@ public final class CodeEmitter {
         }
     }
 
-    public void opcode(int opcode) {
+    public void emit(int opcode) {
         ensureCapacity(1);
         code.add((byte) opcode);
     }
 
-    public void opcodeWithByteIndex(int opcode, int index) {
+    public void emitWithByte(int opcode, int index) {
         ensureCapacity(2);
         code.add((byte) opcode);
         code.add((byte) index);
     }
 
-    public void opcodeWithShortIndex(int opcode, int index) {
+    public void emitWithShort(int opcode, int index) {
         ensureCapacity(3);
         code.add((byte) opcode);
         code.add((byte) index);
         code.add((byte) (index >> 8));
     }
 
-    public void opcodeWithShortIndexAndByteIndex(int opcode, int index1, int index2) {
+    public void emitWithShortAndByte(int opcode, int index1, int index2) {
         ensureCapacity(4);
         code.add((byte) opcode);
         code.add((byte) index1);
@@ -58,7 +58,7 @@ public final class CodeEmitter {
         code.add((byte) index2);
     }
 
-    public void opcodeWithDoubleByteIndex(int opcode, int index1, int index2) {
+    public void emitWithByteAndByte(int opcode, int index1, int index2) {
         ensureCapacity(3);
         code.add((byte) opcode);
         code.add((byte) index1);
