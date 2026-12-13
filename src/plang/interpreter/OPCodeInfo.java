@@ -26,7 +26,7 @@ public final class OPCodeInfo {
         INFO[const_2] = make("const_2", Param.REG);
 
         // Загружает значение из пула констант.
-        INFO[load] = make("load", Param.CONST_ID, Param.REG);
+        INFO[load] = make("load", Param.CPI, Param.REG);
 
         // Копирует значение из левого регистра в правый.
         INFO[mov] = make("mov", Param.REG, Param.REG);
@@ -82,8 +82,11 @@ public final class OPCodeInfo {
     }
 
     public enum Param {
-        REG, // 1 byte
-        CONST_ID, // 2 bytes
-        BCI // 2 bytes
+        /** Register: 1 unsigned byte */
+        REG,
+        /** Constant Pool Index: 2 unsigned bytes */
+        CPI,
+        /** Byte Code Index: 2 unsigned bytes */
+        BCI
     }
 }

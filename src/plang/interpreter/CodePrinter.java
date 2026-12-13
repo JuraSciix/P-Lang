@@ -28,7 +28,7 @@ public class CodePrinter {
                         stream.print(Bytes.fetchUB(code, i));
                         i++;
                         break;
-                    case CONST_ID:
+                    case CPI:
                         // Печатаем сразу значение без префиксов
                         int constIndex = Bytes.fetchUS(code, i);
                         stream.print(constantPool[constIndex]);
