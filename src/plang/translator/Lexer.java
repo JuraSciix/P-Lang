@@ -117,8 +117,7 @@ public class Lexer {
             }
         }
 
-        LineNumberMap lineNumberMap = new LineNumberMap(new int[0]); // todo
-        return new LexResult(sourceName, content, lineNumberMap, tokens);
+        return new LexResult(sourceName, content, tokens);
     }
 
     private void afterBackslash(StringReader reader) {

@@ -8,13 +8,11 @@ public final class LexResult {
 
     private final String sourceName;
     private final CharBuffer content;
-    private final LineNumberMap lineNumberMap;
     private final List<Token> tokens;
 
-    public LexResult(String sourceName, CharBuffer content, LineNumberMap lineNumberMap, List<Token> tokens) {
+    public LexResult(String sourceName, CharBuffer content, List<Token> tokens) {
         this.sourceName = sourceName;
         this.content = content;
-        this.lineNumberMap = lineNumberMap;
         this.tokens = tokens;
     }
 
@@ -26,12 +24,7 @@ public final class LexResult {
         return content;
     }
 
-    public LineNumberMap getLineNumberMap() {
-        return lineNumberMap;
-    }
-
     public List<Token> getTokens() {
         return Collections.unmodifiableList(tokens);
     }
-
 }

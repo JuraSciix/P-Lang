@@ -30,11 +30,7 @@ public class Parser {
             statements.add(parseStmt(reader));
         }
 
-        return new ParseResult(
-                lexResult.getSourceName(),
-                lexResult.getLineNumberMap(),
-                new Compound(0, statements)
-        );
+        return new ParseResult(lexResult.getSourceName(), new Compound(0, statements));
     }
 
     private Stmt parseStmt(TokenReader reader) {
