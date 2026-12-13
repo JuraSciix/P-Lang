@@ -4,6 +4,10 @@ import plang.interpreter.BytecodeInterpreter;
 import plang.interpreter.CodePrinter;
 import plang.translator.*;
 import plang.translator.codegen.*;
+import plang.translator.parser.LexResult;
+import plang.translator.parser.Lexer;
+import plang.translator.parser.ParseResult;
+import plang.translator.parser.Parser;
 import plang.utils.IOUtils;
 
 import java.io.IOException;

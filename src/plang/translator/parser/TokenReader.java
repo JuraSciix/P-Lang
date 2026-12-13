@@ -1,4 +1,4 @@
-package plang.translator;
+package plang.translator.parser;
 
 import java.nio.CharBuffer;
 import java.util.List;

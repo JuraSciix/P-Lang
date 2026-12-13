@@ -1,4 +1,6 @@
-package plang.translator;
+package plang.translator.parser;
+
+import plang.translator.Ast;
 
 public final class ParseResult {
     private final String sourceName;

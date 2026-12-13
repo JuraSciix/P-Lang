@@ -1,4 +1,4 @@
-package plang.translator;
+package plang.translator.parser;
 
 import plang.translator.Ast.Expr.Tag;
 

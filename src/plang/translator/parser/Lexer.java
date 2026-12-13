@@ -1,4 +1,6 @@
-package plang.translator;
+package plang.translator.parser;
+
+import plang.translator.TranslatorException;
 
 import java.nio.CharBuffer;
 import java.util.ArrayList;
@@ -6,7 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static plang.translator.TokenType.*;
+import static plang.translator.parser.TokenType.*;
 
 public class Lexer {
     private static boolean isDigit(int ch) {
