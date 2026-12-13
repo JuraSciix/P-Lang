@@ -52,7 +52,7 @@ public class Main {
         Code code = new Code();
         Gen gen = new Gen(code);
         Items.Item resultItem = gen.gen(parseResult.getAst());
-        if (resultItem.alive()) {
+        if (Items.isAlive(resultItem)) {
             // Добавляем return
             gen.gen(new Ast.Return(0, null));
         }
@@ -96,7 +96,7 @@ public class Main {
                 Gen gen = new Gen(code);
                 long genTx = System.nanoTime();
                 Items.Item item = gen.gen(parseResult.getAst());
-                if (item.alive()) {
+                if (Items.isAlive(item)) {
                     gen.gen(new Ast.Return(0, null));
                 }
                 data = code.toData();

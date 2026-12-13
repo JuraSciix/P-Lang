@@ -37,16 +37,17 @@ public final class BytecodeInterpreter {
                 case bit_and: case bit_or: case bit_xor: {
                     int r1 = fetchUB(code, cp + 1);
                     int r2 = fetchUB(code, cp + 2);
-                    cp += 3;
+                    int r3 = fetchUB(code, cp + 3);
+                    cp += 4;
                     switch (opcode) {
-                        case add:     data[r1] = data[r1] + data[r2]; continue;
-                        case sub:     data[r1] = data[r1] - data[r2]; continue;
-                        case mul:     data[r1] = data[r1] * data[r2]; continue;
-                        case div:     data[r1] = data[r1] / data[r2]; continue;
-                        case rem:     data[r1] = data[r1] % data[r2]; continue;
-                        case bit_and: data[r1] = data[r1] & data[r2]; continue;
-                        case bit_or:  data[r1] = data[r1] | data[r2]; continue;
-                        case bit_xor: data[r1] = data[r1] ^ data[r2]; continue;
+                        case add:     data[r1] = data[r2] + data[r3]; continue;
+                        case sub:     data[r1] = data[r2] - data[r3]; continue;
+                        case mul:     data[r1] = data[r2] * data[r3]; continue;
+                        case div:     data[r1] = data[r2] / data[r3]; continue;
+                        case rem:     data[r1] = data[r2] % data[r3]; continue;
+                        case bit_and: data[r1] = data[r2] & data[r3]; continue;
+                        case bit_or:  data[r1] = data[r2] | data[r3]; continue;
+                        case bit_xor: data[r1] = data[r2] ^ data[r3]; continue;
                         default: throw new AssertionError();
                     }
                 }

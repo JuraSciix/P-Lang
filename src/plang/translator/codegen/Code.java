@@ -48,7 +48,7 @@ public class Code {
      */
     public void close(Mark mark, int target) {
         for (Mark m = mark; m != null; m = m.prev) {
-            emitter.setShortIndex(m.index, target);
+            emitter.setShort(m.index, target);
         }
     }
 

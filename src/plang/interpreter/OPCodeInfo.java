@@ -9,14 +9,14 @@ public final class OPCodeInfo {
         INFO[nop] = make("nop");
 
         // Бинарные и унарные операции.
-        INFO[add] = make("add", Param.REG, Param.REG);
-        INFO[sub] = make("sub", Param.REG, Param.REG);
-        INFO[mul] = make("mul", Param.REG, Param.REG);
-        INFO[div] = make("div", Param.REG, Param.REG);
-        INFO[rem] = make("rem", Param.REG, Param.REG);
-        INFO[bit_and] = make("bit-and", Param.REG, Param.REG);
-        INFO[bit_or] = make("bit-or", Param.REG, Param.REG);
-        INFO[bit_xor] = make("bit-xor", Param.REG, Param.REG);
+        INFO[add] = make("add", Param.REG, Param.REG, Param.REG);
+        INFO[sub] = make("sub", Param.REG, Param.REG, Param.REG);
+        INFO[mul] = make("mul", Param.REG, Param.REG, Param.REG);
+        INFO[div] = make("div", Param.REG, Param.REG, Param.REG);
+        INFO[rem] = make("rem", Param.REG, Param.REG, Param.REG);
+        INFO[bit_and] = make("bit-and", Param.REG, Param.REG, Param.REG);
+        INFO[bit_or] = make("bit-or", Param.REG, Param.REG, Param.REG);
+        INFO[bit_xor] = make("bit-xor", Param.REG, Param.REG, Param.REG);
         INFO[bit_inv] = make("bit-inv", Param.REG);
         INFO[neg] = make("neg", Param.REG);
 

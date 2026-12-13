@@ -6,15 +6,20 @@ import static plang.interpreter.OPCodeList.*;
 
 public final class Items {
     private final Code mCode;
-    private final DirectDest directDest;
+
+    private final RandomDest randomDest;
+    private final Dead dead;
+    private final Alive alive;
 
     Items(Code code) {
         mCode = Objects.requireNonNull(code);
-        directDest = new DirectDest();
+        randomDest = new RandomDest();
+        alive = new Alive();
+        dead = new Dead();
     }
 
-    DirectDest directDest() {
-        return directDest;
+    RandomDest randomDest() {
+        return randomDest;
     }
 
     StableDest stableDest(StableItem item) {
@@ -22,11 +27,7 @@ public final class Items {
     }
 
     StableDest retDest() {
-        // Освобождаем нулевой регистр, чтобы новый item занял его.
-        // ВАЖНО: после работы с этим Dest состояние нулевого регистра
-        // должно быть возвращено.
-        mCode.arena().reset(0, true);
-        return stableDest(oneTime());
+        return stableDest(new OneTimeItem(0));
     }
 
     OneTimeItem oneTime() {
@@ -41,19 +42,13 @@ public final class Items {
         return new CondItem(jmp_z, dest);
     }
 
-    GraphItem graph() {
-        return new GraphItem();
-    }
+    Alive alive() { return alive; }
+    Dead dead() { return dead; }
 
     /**
      * Слот для записи.
      */
     abstract class Dest {
-
-        Dest safe() {
-            return this;
-        }
-
         /**
          * Подготавливает слот к использованию. Может создаваться новый одноразовый слот.
          */
@@ -83,14 +78,9 @@ public final class Items {
     }
 
     /**
-     * Прямой слот. Используется для того, чтобы напрямую получать значения.
+     * Прямой слот. Запись в любую свободную ячейку памяти.
      */
-    public class DirectDest extends Dest {
-        @Override
-        Dest safe() {
-            return stableDest(oneTime());
-        }
-
+    public class RandomDest extends Dest {
         @Override
         Item prepare() {
             return new OneTimeItem();
@@ -131,7 +121,7 @@ public final class Items {
             Item item = prepare();
             int destIndex = item.index();
             if (stableIndex != destIndex) {
-                mCode.emitter().emitWithByteAndByte(mov, stableIndex, destIndex);
+                mCode.emitter().emitWith2Bytes(mov, stableIndex, destIndex);
             }
             return item;
         }
@@ -175,27 +165,7 @@ public final class Items {
             throw new UnsupportedOperationException(getClass().getName());
         }
 
-        public boolean alive() {
-            return true;
-        }
-    }
-
-    /**
-     * Пустой предмет. Ничего не удерживает, ничего не освобождает.
-     */
-    class GraphItem extends Item {
-        private boolean _alive = true;
-
-        GraphItem aliveness(boolean alive) {
-            _alive = alive;
-            return this;
-        }
-
-        @Override
-        public Item use() { return this; }
-
-        @Override
-        public boolean alive() { return _alive; }
+        boolean alive() { return this instanceof Alive; }
     }
 
     /**
@@ -213,7 +183,7 @@ public final class Items {
             int unitIndex = mCode.arena().acquire();
             use();
             mCode.emitter().emitWithByte(const_0, unitIndex);
-            mCode.emitter().emitWithByteAndByte(cmp_ne, index(), unitIndex);
+            mCode.emitter().emitWith2Bytes(cmp_ne, index(), unitIndex);
             mCode.arena().release(unitIndex);
             return new CondItem(jmp_z, dest);
         }
@@ -233,6 +203,10 @@ public final class Items {
     class OneTimeItem extends StableItem {
         OneTimeItem() {
             super(mCode.arena().acquire());
+        }
+
+        OneTimeItem(int index) {
+            super(index);
         }
 
         @Override
@@ -304,5 +278,23 @@ public final class Items {
             mCode.close(exitMark);
             return item;
         }
+    }
+
+    class Alive extends Item {
+        @Override
+        public Item use() {
+            return this;
+        }
+    }
+
+    class Dead extends Item {
+        @Override
+        public Item use() {
+            return this;
+        }
+    }
+
+    public static boolean isAlive(Item item) {
+        return !(item instanceof Dead);
     }
 }

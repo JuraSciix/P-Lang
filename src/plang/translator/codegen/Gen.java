@@ -2,6 +2,7 @@ package plang.translator.codegen;
 
 import plang.translator.Ast.*;
 import plang.translator.TranslatorException;
+import plang.translator.codegen.Items.*;
 
 import static plang.interpreter.OPCodeList.*;
 import static plang.translator.codegen.AstInfo.opcodeFromTag;
@@ -10,21 +11,25 @@ public class Gen extends Visitor {
     private final Code mCode;
     private final Items mItems;
 
-    Items.Item resultItem;
-    Items.Dest destItem;
+    Item resultItem;
+    Dest destItem;
 
     public Gen(Code code) {
+        this(code, new Items(code));
+    }
+
+    public Gen(Code code, Items items) {
         mCode = code;
-        mItems = new Items(code);
+        mItems = items;
     }
 
-    public Items.Item gen(Stmt stmt) {
-        return gen(stmt, mItems.directDest());
+    public Item gen(Stmt stmt) {
+        return gen(stmt, mItems.randomDest());
     }
 
-    Items.Item gen(Stmt stmt, Items.Dest dest) {
-        Items.Dest prevDest = destItem;
-        Items.Item prevResult = resultItem;
+    Item gen(Stmt stmt, Dest dest) {
+        Dest prevDest = destItem;
+        Item prevResult = resultItem;
 
         try {
             destItem = dest;
@@ -41,12 +46,13 @@ public class Gen extends Visitor {
     public void compound(Compound tree) {
         boolean alive = true;
         for (Stmt child : tree.children) {
-            if (!gen(child).use().alive()) {
+            Item item = gen(child).use();
+            if (!Items.isAlive(item)) {
                 alive = false;
                 break;
             }
         }
-        resultItem = mItems.graph().aliveness(alive);
+        resultItem = alive ? mItems.alive() : mItems.dead();
     }
 
     @Override
@@ -58,10 +64,10 @@ public class Gen extends Visitor {
             mCode.close(test);
             boolean elseAlive = gen(tree.elseBody).use().alive();
             mCode.close(exitMark);
-            resultItem = mItems.graph().aliveness(thenAlive || elseAlive);
+            resultItem = thenAlive || elseAlive ? mItems.alive() : mItems.dead();
         } else {
             mCode.close(test);
-            resultItem = mItems.graph();
+            resultItem = mItems.alive();
         }
     }
 
@@ -72,28 +78,28 @@ public class Gen extends Visitor {
         gen(tree.body).use();
         mCode.close(mCode.jump(jump, null), startBci);
         mCode.close(test);
-        resultItem = mItems.graph();
+        resultItem = mItems.alive();
     }
 
     @Override
     public void returnOp(Return tree) {
         // Запоминаем состояние нулевого регистра, чтобы вернуть его после инструкции.
         boolean test = mCode.arena().test(0);
-        Items.StableDest dest = mItems.retDest();
+        StableDest dest = mItems.retDest();
         if (tree.expr != null) {
             gen(tree.expr, dest).use();
         } else {
             dest.storeConst(0L).use();
         }
         mCode.emitter().emit(ret);
-        resultItem = mItems.graph().aliveness(false);
+        resultItem = mItems.dead();
         // Возвращаем состояние регистра
         mCode.arena().reset(0, test);
     }
 
     @Override
     public void asg(Asg tree) {
-        Items.StableItem item;
+        StableItem item;
         if (tree.name.hasItem()) {
             item = tree.name.item();
         } else {
@@ -123,29 +129,29 @@ public class Gen extends Visitor {
             case CMP_EQ: case CMP_NE:
             case CMP_LT: case CMP_GE:
             case CMP_GT: case CMP_LE: {
-                Items.Item lhsItem = gen(tree.lhs);
-                Items.Item rhsItem = gen(tree.rhs);
+                Item lhsItem = gen(tree.lhs);
+                Item rhsItem = gen(tree.rhs);
                 int lhsIndex = lhsItem.use().index();
                 int rhsIndex = rhsItem.use().index();
-                mCode.emitter().emitWithByteAndByte(opcodeFromTag(tree.tag), lhsIndex, rhsIndex);
+                mCode.emitter().emitWith2Bytes(opcodeFromTag(tree.tag), lhsIndex, rhsIndex);
                 resultItem = mItems.cond(destItem);
                 break;
             }
 
             default: {
-                Items.Item lhsItem = gen(tree.lhs, destItem.safe());
-                Items.Item rhsItem = gen(tree.rhs);
-                int lhsIndex = lhsItem.index();
-                int rhsIndex = rhsItem.use().index();
-                mCode.emitter().emitWithByteAndByte(opcodeFromTag(tree.tag), lhsIndex, rhsIndex);
-                resultItem = lhsItem;
+                Item lhsItem = gen(tree.lhs);
+                Item rhsItem = gen(tree.rhs);
+                Item outItem = destItem.prepare();
+                mCode.emitter().emitWith3Bytes(
+                        opcodeFromTag(tree.tag), lhsItem.index(), rhsItem.index(), outItem.index());
+                resultItem = outItem;
             }
         }
     }
 
     @Override
     public void unaryOp(UnaryOp tree) {
-        Items.Item item = gen(tree.expr, destItem);
+        Item item = gen(tree.expr, destItem);
         switch (tree.tag) {
             case NOT:
                 resultItem = item.toCond(destItem).negate();
