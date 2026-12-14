@@ -2,8 +2,8 @@ package plang.translator.parser;
 
 import plang.translator.Ast.*;
 import plang.translator.Ast.Expr.Tag;
+import plang.translator.Name;
 import plang.translator.TranslatorException;
-import plang.translator.codegen.Name;
 
 import java.util.ArrayList;
 import java.util.HashMap;

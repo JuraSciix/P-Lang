@@ -1,10 +1,10 @@
 package plang.translator;
 
-import plang.translator.codegen.Name;
-
 import java.util.List;
 
 public interface Ast {
+
+    int ENTER_INVALID = -1;
 
     class Visitor {
         public void compound(Compound tree) { tree(tree); }
@@ -100,9 +100,7 @@ public interface Ast {
         }
 
         @Override
-        public void accept(Visitor visitor) {
-            visitor.asg(this);
-        }
+        public void accept(Visitor visitor) { visitor.asg(this); }
     }
 
     abstract class Expr extends Stmt {
@@ -179,6 +177,8 @@ public interface Ast {
     class Value extends Expr {
         public final Tag tag;
         public final Object value;
+
+        public int enterId = ENTER_INVALID;
 
         public Value(int pos, Tag tag, Object value) {
             super(pos);

@@ -29,13 +29,8 @@ public final class Items {
     StableDest retDest() {
         return stableDest(new OneTimeItem(0));
     }
-
-    OneTimeItem oneTime() {
-        return new OneTimeItem();
-    }
-
-    StableItem stable() {
-        return new StableItem(mCode.arena().acquire());
+    StableItem stable(int index) {
+        return new StableItem(index);
     }
 
     CondItem cond(Dest dest) {
@@ -174,8 +169,20 @@ public final class Items {
     class StableItem extends Item {
         private final int _index;
 
+        StableItem() {
+            _index = mCode.arena().acquire();
+        }
+
         StableItem(int index) {
+            if ((index & ~0xff) != 0) {
+                throw new IllegalArgumentException("Illegal index: " + index);
+            }
             _index = index;
+        }
+
+
+        StableDest toDest() {
+            return new StableDest(this);
         }
 
         @Override
@@ -201,13 +208,8 @@ public final class Items {
      * Индекс тоже одноразовый и становится недействительным после использования.
      */
     class OneTimeItem extends StableItem {
-        OneTimeItem() {
-            super(mCode.arena().acquire());
-        }
-
-        OneTimeItem(int index) {
-            super(index);
-        }
+        OneTimeItem() { super(); }
+        OneTimeItem(int index) { super(index); }
 
         @Override
         public Item use() {

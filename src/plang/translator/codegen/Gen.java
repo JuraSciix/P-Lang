@@ -1,6 +1,8 @@
 package plang.translator.codegen;
 
+import plang.translator.Ast;
 import plang.translator.Ast.*;
+import plang.translator.Name;
 import plang.translator.TranslatorException;
 import plang.translator.codegen.Items.*;
 
@@ -99,15 +101,11 @@ public class Gen extends Visitor {
 
     @Override
     public void asg(Asg tree) {
-        StableItem item;
-        if (tree.name.hasItem()) {
-            item = tree.name.item();
-        } else {
-            item = mItems.stable();
-            tree.name.setItem(item);
-        }
-
-        gen(tree.expr, mItems.stableDest(item)).use();
+        if (tree.name.enterId == Ast.ENTER_INVALID)
+            tree.name.enterId = mCode.arena().acquire();
+        StableItem item = mItems.stable(tree.name.enterId);
+        // Вызывать `use()` не обязательно, так как `gen(...)` вернёт `item`.
+        gen(tree.expr, item.toDest());
         resultItem = item;
     }
 
@@ -169,10 +167,10 @@ public class Gen extends Visitor {
         switch (tree.tag) {
             case VAR: {
                 Name name = (Name) tree.value;
-                if (!name.hasItem()) {
+                if (name.enterId == Ast.ENTER_INVALID) {
                     throw new TranslatorException("Unresolved variable " + name);
                 }
-                resultItem = destItem.storeStable(name.item().index());
+                resultItem = destItem.storeStable(name.enterId);
                 break;
             }
 
