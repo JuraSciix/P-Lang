@@ -38,18 +38,9 @@ public final class BytecodeInterpreter {
                     int r1 = fetchUB(code, cp + 1);
                     int r2 = fetchUB(code, cp + 2);
                     int r3 = fetchUB(code, cp + 3);
+                    data[r3] = _evaluate(opcode, data[r1], data[r2]);
                     cp += 4;
-                    switch (opcode) {
-                        case add:     data[r1] = data[r2] + data[r3]; continue;
-                        case sub:     data[r1] = data[r2] - data[r3]; continue;
-                        case mul:     data[r1] = data[r2] * data[r3]; continue;
-                        case div:     data[r1] = data[r2] / data[r3]; continue;
-                        case rem:     data[r1] = data[r2] % data[r3]; continue;
-                        case bit_and: data[r1] = data[r2] & data[r3]; continue;
-                        case bit_or:  data[r1] = data[r2] | data[r3]; continue;
-                        case bit_xor: data[r1] = data[r2] ^ data[r3]; continue;
-                        default: throw new AssertionError();
-                    }
+                    continue;
                 }
 
                 case bit_inv: {
@@ -85,26 +76,12 @@ public final class BytecodeInterpreter {
                     continue;
                 }
 
-                case cmp_eq: case cmp_ne: {
-                    long lhs = data[fetchUB(code, cp + 1)];
-                    long rhs = data[fetchUB(code, cp + 2)];
-                    test = (lhs == rhs) ^ (opcode == cmp_ne);
-                    cp += 3;
-                    continue;
-                }
-
-                case cmp_lt: case cmp_le: {
-                    long lhs = data[fetchUB(code, cp + 1)];
-                    long rhs = data[fetchUB(code, cp + 2)];
-                    test = (lhs < rhs) || (lhs == rhs) && (opcode == cmp_le);
-                    cp += 3;
-                    continue;
-                }
-
+                case cmp_eq: case cmp_ne:
+                case cmp_lt: case cmp_le:
                 case cmp_gt: case cmp_ge: {
-                    long lhs = data[fetchUB(code, cp + 1)];
-                    long rhs = data[fetchUB(code, cp + 2)];
-                    test = (lhs > rhs) || (lhs == rhs) && (opcode == cmp_ge);
+                    int r1 = fetchUB(code, cp + 1);
+                    int r2 = fetchUB(code, cp + 2);
+                    test = _compare(opcode, data[r1], data[r2]);
                     cp += 3;
                     continue;
                 }
@@ -135,5 +112,31 @@ public final class BytecodeInterpreter {
         System.arraycopy(data, 0, arena, off, size);
 
         return 0;
+    }
+
+    private static long _evaluate(int opcode, long lhs, long rhs) {
+        switch (opcode) {
+            case add:     return lhs + rhs;
+            case sub:     return lhs - rhs;
+            case mul:     return lhs * rhs;
+            case div:     return lhs / rhs;
+            case rem:     return lhs % rhs;
+            case bit_and: return lhs & rhs;
+            case bit_or:  return lhs | rhs;
+            case bit_xor: return lhs ^ rhs;
+            default: throw new AssertionError();
+        }
+    }
+
+    private static boolean _compare(int opcode, long lhs, long rhs) {
+        switch (opcode) {
+            case cmp_eq: return (lhs == rhs);
+            case cmp_ne: return (lhs != rhs);
+            case cmp_lt: return (lhs < rhs);
+            case cmp_le: return (lhs <= rhs);
+            case cmp_gt: return (lhs > rhs);
+            case cmp_ge: return (lhs >= rhs);
+            default: throw new AssertionError();
+        }
     }
 }
